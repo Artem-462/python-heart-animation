@@ -1,26 +1,33 @@
-# Python Heart Animation 💙
+# Python Heart Animation
 
-A lightweight creative coding project that renders a dynamic, mathematical heart-shaped animation with particle glow effects, synchronized with background audio.
+Animated parametric heart rendered on a pure Python Tkinter Canvas, paired with background audio playback on Windows via `winmm.dll`.
 
 ![Demo](preview.gif)
 
-## ✨ Features
-- **Parametric Mathematics:** Particle trajectories calculated dynamically using parametric heart formulas.
-- **Pure Tkinter Canvas:** Smooth rendering without heavy third-party graphics engines.
-- **Native Windows Audio:** Background audio playback powered directly by Windows Multimedia API (`ctypes` + `winmm.dll`).
-- **Standalone Build Ready:** Includes PyInstaller `.spec` configuration for single-binary packaging.
+## Features
 
-## 🛠 Tech Stack
-- **Language:** Python
-- **GUI Engine:** Tkinter (Canvas)
-- **Audio Interface:** Windows Multimedia API (`winmm.dll` via `ctypes`)
-- **Math:** Native `math` & `random`
+- Parametric heart outline and interior fill particles with fade-in and flicker
+- Pure standard-library Tkinter Canvas rendering (no external GUI dependencies)
+- Optional background MP3 playback on Windows via `ctypes` and `winmm.dll`
+- Included `LoveYou.spec` for packaging with PyInstaller
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 git clone https://github.com/Artem-462/python-heart-animation.git
 cd python-heart-animation
 python heart.py
 ```
-*(Note: Background audio requires Windows for native WinMM API support).*
+
+Press `F11` to toggle fullscreen or `Esc` to exit. Background audio requires Windows (`winmm.dll`).
+
+## Packaging (Optional)
+
+```bash
+pip install pyinstaller
+pyinstaller LoveYou.spec
+```
+
+## License
+
+Licensed under the [MIT License](LICENSE).

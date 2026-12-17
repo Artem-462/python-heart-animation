@@ -29,15 +29,30 @@ def resource_path(rel):
     return os.path.join(base, rel)
 
 
+def _to_mci_path(abs_path):
+    if '"' in abs_path:
+        return None
+    buf = ctypes.create_unicode_buffer(512)
+    length = ctypes.windll.kernel32.GetShortPathNameW(abs_path, buf, len(buf))
+    if 0 < length < len(buf):
+        return buf.value
+    return abs_path
+
+
 def play_music(path):
+    if sys.platform != "win32":
+        return False
     try:
         winmm = ctypes.windll.winmm
         winmm.mciSendStringW('close mymusic', None, 0, 0)
         abs_path = os.path.abspath(path)
         if not os.path.isfile(abs_path):
             return False
+        mci_path = _to_mci_path(abs_path)
+        if not mci_path:
+            return False
         err = winmm.mciSendStringW(
-            f'open "{abs_path}" type mpegvideo alias mymusic', None, 0, 0
+            f'open "{mci_path}" type mpegvideo alias mymusic', None, 0, 0
         )
         if err != 0:
             return False
@@ -48,6 +63,8 @@ def play_music(path):
 
 
 def stop_music():
+    if sys.platform != "win32":
+        return
     try:
         ctypes.windll.winmm.mciSendStringW('close mymusic', None, 0, 0)
     except Exception:
@@ -179,7 +196,7 @@ def main():
                                         font=font_center, fill=BG, state='hidden')
 
     center_start = fill_start + 200
-    state = {'frame': 0}
+    state = {'frame': 0, 'after_id': None}
 
     def frame_loop():
         state['frame'] += 1
@@ -212,9 +229,15 @@ def main():
                 canvas.itemconfigure(center_glow_id, state='normal',
                                      fill=blend((160, 190, 255), ca // 4))
 
-        root.after(int(1000 / FPS), frame_loop)
+        state['after_id'] = root.after(int(1000 / FPS), frame_loop)
 
     def on_close(_e=None):
+        if state['after_id'] is not None:
+            try:
+                root.after_cancel(state['after_id'])
+            except tk.TclError:
+                pass
+            state['after_id'] = None
         stop_music()
         root.destroy()
 
